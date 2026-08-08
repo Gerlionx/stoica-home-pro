@@ -6,7 +6,8 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-const groups = [
+type NavItem = { to: string; label: string; icon: typeof LayoutDashboard; exact?: boolean; badge?: string };
+const groups: { label: string; items: NavItem[] }[] = [
   {
     label: "Overview",
     items: [{ to: "/admin", label: "Dashboard", icon: LayoutDashboard, exact: true }],
@@ -34,7 +35,7 @@ const groups = [
       { to: "/admin/seo", label: "SEO", icon: Search },
     ],
   },
-] as const;
+];
 
 export function StatusPill({ status }: { status: string }) {
   const tone =
@@ -169,11 +170,11 @@ export function AdminLayout({ children }: { children: ReactNode }) {
                 )}
                 <ul className="space-y-0.5">
                   {g.items.map((item) => {
-                    const active = "exact" in item && item.exact ? pathname === item.to : pathname.startsWith(item.to);
+                    const active = item.exact ? pathname === item.to : pathname.startsWith(item.to);
                     return (
                       <li key={item.to}>
                         <Link
-                          to={item.to}
+                          to={item.to as never}
                           title={item.label}
                           className={cn(
                             "flex min-h-[40px] items-center gap-3 rounded-sm px-3 text-[0.9rem] transition-colors",
@@ -182,7 +183,7 @@ export function AdminLayout({ children }: { children: ReactNode }) {
                         >
                           <item.icon className="size-4 shrink-0" />
                           {!collapsed && <span className="truncate">{item.label}</span>}
-                          {!collapsed && "badge" in item && item.badge && (
+                          {!collapsed && item.badge && (
                             <span className="ml-auto rounded-sm bg-sidebar-primary px-1.5 py-0.5 text-[0.65rem] text-sidebar-primary-foreground">
                               {item.badge}
                             </span>
@@ -233,7 +234,7 @@ export function AdminLayout({ children }: { children: ReactNode }) {
 
         <nav className="flex gap-1 overflow-x-auto border-b border-border bg-surface px-4 py-2 lg:hidden">
           {groups.flatMap((g) => g.items).map((i) => (
-            <Link key={i.to} to={i.to} className="min-h-[40px] shrink-0 rounded-sm px-3 py-2 text-[0.8rem] whitespace-nowrap">
+            <Link key={i.to} to={i.to as never} className="min-h-[40px] shrink-0 rounded-sm px-3 py-2 text-[0.8rem] whitespace-nowrap">
               {i.label}
             </Link>
           ))}
