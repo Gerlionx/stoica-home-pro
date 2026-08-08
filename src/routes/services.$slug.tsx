@@ -16,15 +16,14 @@ import { serviceContent } from "@/data/serviceContent";
 
 export const Route = createFileRoute("/services/$slug")({
   loader: ({ params }) => {
-    const content = serviceContent[params.slug];
-    if (!content) throw notFound();
-    return { content };
+    if (!serviceContent[params.slug]) throw notFound();
+    return null;
   },
-  head: ({ loaderData }) => {
-    if (!loaderData) {
+  head: ({ params }) => {
+    const meta = serviceContent[params.slug]?.meta;
+    if (!meta) {
       return { meta: [{ title: "Service not found | Stoica Home Services" }, { name: "robots", content: "noindex" }] };
     }
-    const { meta } = loaderData.content;
     return {
       meta: [
         { title: meta.title },
@@ -55,11 +54,13 @@ function ServiceNotFound() {
 }
 
 function ServiceDetail() {
-  const { content } = Route.useLoaderData();
+  const { slug } = Route.useParams();
+  const content = serviceContent[slug]!;
   const service = services.find((s) => s.slug === content.slug);
   const related = content.related
     .map((r) => services.find((s) => s.slug === r))
     .filter((s): s is NonNullable<typeof s> => Boolean(s));
+
   const relatedProjects = projects
     .filter((p) => p.status === "Published" && p.category === service?.family)
     .slice(0, 3);
