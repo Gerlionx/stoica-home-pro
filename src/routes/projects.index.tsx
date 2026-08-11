@@ -2,9 +2,12 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { SiteLayout } from "@/components/site/SiteLayout";
 import { ButtonLink, FinalCta, PageHero, ProjectCard, Section, SectionHead } from "@/components/site/blocks";
-import { projects } from "@/data/mock";
+import { fetchPublishedProjectsFn } from "@/lib/content";
 
 export const Route = createFileRoute("/projects/")({
+  loader: async () => ({
+    projects: await fetchPublishedProjectsFn(),
+  }),
   head: () => ({
     meta: [
       { title: "Our Work — Recent Projects in Aberdeen | Stoica Home Services" },
@@ -23,6 +26,7 @@ export const Route = createFileRoute("/projects/")({
 const filters = ["All", "Home", "Garden", "Connectivity"] as const;
 
 function ProjectsPage() {
+  const { projects } = Route.useLoaderData();
   const [filter, setFilter] = useState<(typeof filters)[number]>("All");
   const published = projects.filter((p) => p.status === "Published");
   const shown = published.filter((p) => filter === "All" || p.category === filter);

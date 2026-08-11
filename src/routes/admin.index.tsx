@@ -1,16 +1,20 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Plus, Upload, Image as ImageIcon, FileText } from "lucide-react";
 import { AdminCard, AdminLayout, AdminPageHeader, StatusPill } from "@/components/admin/AdminLayout";
-import { enquiries, projects, services } from "@/data/mock";
+import { fetchAllEnquiriesFn, fetchDashboardStatsFn } from "@/lib/content";
 
 export const Route = createFileRoute("/admin/")({
+  loader: async () => {
+    const [stats, enquiries] = await Promise.all([fetchDashboardStatsFn(), fetchAllEnquiriesFn()]);
+    return { stats, enquiries };
+  },
   head: () => ({
     meta: [
       { title: "Dashboard | Stoica Admin" },
-      { name: "description", content: "Admin dashboard prototype for Stoica Home Services." },
+      { name: "description", content: "Admin dashboard for Stoica Home Services." },
       { name: "robots", content: "noindex" },
       { property: "og:title", content: "Stoica Admin" },
-      { property: "og:description", content: "Content and enquiry management prototype." },
+      { property: "og:description", content: "Content and enquiry management." },
     ],
   }),
   component: AdminDashboard,
@@ -25,15 +29,16 @@ const quickActions = [
 ] as const;
 
 function AdminDashboard() {
+  const { stats, enquiries } = Route.useLoaderData();
   return (
     <AdminLayout>
       <AdminPageHeader title="Good morning, Alin" subtitle="Here's what's waiting today." />
 
       <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <AdminCard label="New enquiries" value="2" note="Awaiting first contact" />
-        <AdminCard label="Open enquiries" value="4" note="In progress" />
-        <AdminCard label="Published services" value={String(services.filter((s) => s.status === "Published").length)} />
-        <AdminCard label="Published projects" value={String(projects.filter((p) => p.status === "Published").length)} />
+        <AdminCard label="New enquiries" value={String(stats.newEnquiries)} note="Awaiting first contact" />
+        <AdminCard label="Open enquiries" value={String(stats.openEnquiries)} note="In progress" />
+        <AdminCard label="Published services" value={String(stats.publishedServices)} />
+        <AdminCard label="Published projects" value={String(stats.publishedProjects)} />
       </div>
 
       <div className="mt-8 grid gap-6 lg:grid-cols-[1.5fr_1fr]">
@@ -43,13 +48,16 @@ function AdminDashboard() {
             <Link to="/admin/enquiries" className="text-[0.8rem] underline underline-offset-4">View all</Link>
           </div>
           <ul className="divide-y divide-border">
+            {enquiries.length === 0 && (
+              <li className="px-5 py-8 text-center text-sm text-muted-foreground">No enquiries yet.</li>
+            )}
             {enquiries.slice(0, 5).map((e) => (
               <li key={e.id}>
                 <Link to="/admin/enquiries/$id" params={{ id: e.id }} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 px-5 py-4 hover:bg-surface">
                   <div className="min-w-0">
                     <p className="truncate text-[0.95rem] font-medium">{e.name}</p>
                     <p className="truncate text-sm text-muted-foreground">{e.problem}</p>
-                    <p className="mt-1 text-xs text-muted-foreground">{e.area} · {e.received} · {e.contact}</p>
+                    <p className="mt-1 text-xs text-muted-foreground">{e.area} · {e.receivedLabel} · {e.preferredContact}</p>
                   </div>
                   <StatusPill status={e.status} />
                 </Link>
@@ -75,8 +83,7 @@ function AdminDashboard() {
             <dl className="mt-4 space-y-3 text-sm">
               <div className="flex items-center justify-between"><dt className="text-muted-foreground">Site</dt><dd><StatusPill status="Published" /></dd></div>
               <div className="flex items-center justify-between"><dt className="text-muted-foreground">Domain</dt><dd>stoicahomeservices.co.uk</dd></div>
-              <div className="flex items-center justify-between"><dt className="text-muted-foreground">Last update</dt><dd>Today, 08:15</dd></div>
-              <div className="flex items-center justify-between"><dt className="text-muted-foreground">Draft items</dt><dd>3</dd></div>
+              <div className="flex items-center justify-between"><dt className="text-muted-foreground">Draft items</dt><dd>{stats.draftItems}</dd></div>
             </dl>
           </section>
 

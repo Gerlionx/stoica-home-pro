@@ -1,0 +1,15 @@
+node_modules
+.output
+.wrangler
+uploads
+.git
+.lovable
+*.md
+.DS_Store
+.env
+.env.*
+!.env.example
+dist
+coverage
+.no-mistakes
+agent-transcripts

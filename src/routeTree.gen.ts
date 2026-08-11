@@ -11,15 +11,18 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AboutRouteImport } from './routes/about'
+import { Route as AdminRouteImport } from './routes/admin'
 import { Route as AreasRouteImport } from './routes/areas'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as CookiesRouteImport } from './routes/cookies'
 import { Route as FaqRouteImport } from './routes/faq'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as QuoteRouteImport } from './routes/quote'
+import { Route as ReviewsRouteImport } from './routes/reviews'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
 import { Route as AdminAreasRouteImport } from './routes/admin.areas'
+import { Route as AdminLoginRouteImport } from './routes/admin.login'
 import { Route as AdminMediaRouteImport } from './routes/admin.media'
 import { Route as AdminNavigationRouteImport } from './routes/admin.navigation'
 import { Route as AdminReviewsRouteImport } from './routes/admin.reviews'
@@ -29,6 +32,7 @@ import { Route as ProjectsIndexRouteImport } from './routes/projects.index'
 import { Route as ProjectsSlugRouteImport } from './routes/projects.$slug'
 import { Route as ServicesIndexRouteImport } from './routes/services.index'
 import { Route as ServicesSlugRouteImport } from './routes/services.$slug'
+import { Route as UploadsSplatRouteImport } from './routes/uploads.$'
 import { Route as AdminEnquiriesIndexRouteImport } from './routes/admin.enquiries.index'
 import { Route as AdminEnquiriesIdRouteImport } from './routes/admin.enquiries.$id'
 import { Route as AdminPagesIndexRouteImport } from './routes/admin.pages.index'
@@ -39,6 +43,9 @@ import { Route as AdminProjectsNewRouteImport } from './routes/admin.projects.ne
 import { Route as AdminServicesIndexRouteImport } from './routes/admin.services.index'
 import { Route as AdminServicesSlugRouteImport } from './routes/admin.services.$slug'
 import { Route as AdminServicesNewRouteImport } from './routes/admin.services.new'
+import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
+import { Route as ApiEnquiryPhotosUploadRouteImport } from './routes/api/enquiry-photos/upload'
+import { Route as ApiMediaUploadRouteImport } from './routes/api/media/upload'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -48,6 +55,11 @@ const IndexRoute = IndexRouteImport.update({
 const AboutRoute = AboutRouteImport.update({
   id: '/about',
   path: '/about',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminRoute = AdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AreasRoute = AreasRouteImport.update({
@@ -80,45 +92,55 @@ const QuoteRoute = QuoteRouteImport.update({
   path: '/quote',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ReviewsRoute = ReviewsRouteImport.update({
+  id: '/reviews',
+  path: '/reviews',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const TermsRoute = TermsRouteImport.update({
   id: '/terms',
   path: '/terms',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AdminIndexRoute = AdminIndexRouteImport.update({
-  id: '/admin/',
-  path: '/admin/',
-  getParentRoute: () => rootRouteImport,
+  id: '/',
+  path: '/',
+  getParentRoute: () => AdminRoute,
 } as any)
 const AdminAreasRoute = AdminAreasRouteImport.update({
-  id: '/admin/areas',
-  path: '/admin/areas',
-  getParentRoute: () => rootRouteImport,
+  id: '/areas',
+  path: '/areas',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminLoginRoute = AdminLoginRouteImport.update({
+  id: '/login',
+  path: '/login',
+  getParentRoute: () => AdminRoute,
 } as any)
 const AdminMediaRoute = AdminMediaRouteImport.update({
-  id: '/admin/media',
-  path: '/admin/media',
-  getParentRoute: () => rootRouteImport,
+  id: '/media',
+  path: '/media',
+  getParentRoute: () => AdminRoute,
 } as any)
 const AdminNavigationRoute = AdminNavigationRouteImport.update({
-  id: '/admin/navigation',
-  path: '/admin/navigation',
-  getParentRoute: () => rootRouteImport,
+  id: '/navigation',
+  path: '/navigation',
+  getParentRoute: () => AdminRoute,
 } as any)
 const AdminReviewsRoute = AdminReviewsRouteImport.update({
-  id: '/admin/reviews',
-  path: '/admin/reviews',
-  getParentRoute: () => rootRouteImport,
+  id: '/reviews',
+  path: '/reviews',
+  getParentRoute: () => AdminRoute,
 } as any)
 const AdminSeoRoute = AdminSeoRouteImport.update({
-  id: '/admin/seo',
-  path: '/admin/seo',
-  getParentRoute: () => rootRouteImport,
+  id: '/seo',
+  path: '/seo',
+  getParentRoute: () => AdminRoute,
 } as any)
 const AdminSettingsRoute = AdminSettingsRouteImport.update({
-  id: '/admin/settings',
-  path: '/admin/settings',
-  getParentRoute: () => rootRouteImport,
+  id: '/settings',
+  path: '/settings',
+  getParentRoute: () => AdminRoute,
 } as any)
 const ProjectsIndexRoute = ProjectsIndexRouteImport.update({
   id: '/projects/',
@@ -140,68 +162,91 @@ const ServicesSlugRoute = ServicesSlugRouteImport.update({
   path: '/services/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AdminEnquiriesIndexRoute = AdminEnquiriesIndexRouteImport.update({
-  id: '/admin/enquiries/',
-  path: '/admin/enquiries/',
+const UploadsSplatRoute = UploadsSplatRouteImport.update({
+  id: '/uploads/$',
+  path: '/uploads/$',
   getParentRoute: () => rootRouteImport,
+} as any)
+const AdminEnquiriesIndexRoute = AdminEnquiriesIndexRouteImport.update({
+  id: '/enquiries/',
+  path: '/enquiries/',
+  getParentRoute: () => AdminRoute,
 } as any)
 const AdminEnquiriesIdRoute = AdminEnquiriesIdRouteImport.update({
-  id: '/admin/enquiries/$id',
-  path: '/admin/enquiries/$id',
-  getParentRoute: () => rootRouteImport,
+  id: '/enquiries/$id',
+  path: '/enquiries/$id',
+  getParentRoute: () => AdminRoute,
 } as any)
 const AdminPagesIndexRoute = AdminPagesIndexRouteImport.update({
-  id: '/admin/pages/',
-  path: '/admin/pages/',
-  getParentRoute: () => rootRouteImport,
+  id: '/pages/',
+  path: '/pages/',
+  getParentRoute: () => AdminRoute,
 } as any)
 const AdminPagesHomepageRoute = AdminPagesHomepageRouteImport.update({
-  id: '/admin/pages/homepage',
-  path: '/admin/pages/homepage',
-  getParentRoute: () => rootRouteImport,
+  id: '/pages/homepage',
+  path: '/pages/homepage',
+  getParentRoute: () => AdminRoute,
 } as any)
 const AdminProjectsIndexRoute = AdminProjectsIndexRouteImport.update({
-  id: '/admin/projects/',
-  path: '/admin/projects/',
-  getParentRoute: () => rootRouteImport,
+  id: '/projects/',
+  path: '/projects/',
+  getParentRoute: () => AdminRoute,
 } as any)
 const AdminProjectsSlugRoute = AdminProjectsSlugRouteImport.update({
-  id: '/admin/projects/$slug',
-  path: '/admin/projects/$slug',
-  getParentRoute: () => rootRouteImport,
+  id: '/projects/$slug',
+  path: '/projects/$slug',
+  getParentRoute: () => AdminRoute,
 } as any)
 const AdminProjectsNewRoute = AdminProjectsNewRouteImport.update({
-  id: '/admin/projects/new',
-  path: '/admin/projects/new',
-  getParentRoute: () => rootRouteImport,
+  id: '/projects/new',
+  path: '/projects/new',
+  getParentRoute: () => AdminRoute,
 } as any)
 const AdminServicesIndexRoute = AdminServicesIndexRouteImport.update({
-  id: '/admin/services/',
-  path: '/admin/services/',
-  getParentRoute: () => rootRouteImport,
+  id: '/services/',
+  path: '/services/',
+  getParentRoute: () => AdminRoute,
 } as any)
 const AdminServicesSlugRoute = AdminServicesSlugRouteImport.update({
-  id: '/admin/services/$slug',
-  path: '/admin/services/$slug',
-  getParentRoute: () => rootRouteImport,
+  id: '/services/$slug',
+  path: '/services/$slug',
+  getParentRoute: () => AdminRoute,
 } as any)
 const AdminServicesNewRoute = AdminServicesNewRouteImport.update({
-  id: '/admin/services/new',
-  path: '/admin/services/new',
+  id: '/services/new',
+  path: '/services/new',
+  getParentRoute: () => AdminRoute,
+} as any)
+const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
+  id: '/api/auth/$',
+  path: '/api/auth/$',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiEnquiryPhotosUploadRoute = ApiEnquiryPhotosUploadRouteImport.update({
+  id: '/api/enquiry-photos/upload',
+  path: '/api/enquiry-photos/upload',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiMediaUploadRoute = ApiMediaUploadRouteImport.update({
+  id: '/api/media/upload',
+  path: '/api/media/upload',
   getParentRoute: () => rootRouteImport,
 } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
+  '/admin': typeof AdminRouteWithChildren
   '/areas': typeof AreasRoute
   '/contact': typeof ContactRoute
   '/cookies': typeof CookiesRoute
   '/faq': typeof FaqRoute
   '/privacy': typeof PrivacyRoute
   '/quote': typeof QuoteRoute
+  '/reviews': typeof ReviewsRoute
   '/terms': typeof TermsRoute
   '/admin/areas': typeof AdminAreasRoute
+  '/admin/login': typeof AdminLoginRoute
   '/admin/media': typeof AdminMediaRoute
   '/admin/navigation': typeof AdminNavigationRoute
   '/admin/reviews': typeof AdminReviewsRoute
@@ -209,6 +254,7 @@ export interface FileRoutesByFullPath {
   '/admin/settings': typeof AdminSettingsRoute
   '/projects/$slug': typeof ProjectsSlugRoute
   '/services/$slug': typeof ServicesSlugRoute
+  '/uploads/$': typeof UploadsSplatRoute
   '/admin/': typeof AdminIndexRoute
   '/projects/': typeof ProjectsIndexRoute
   '/services/': typeof ServicesIndexRoute
@@ -218,6 +264,9 @@ export interface FileRoutesByFullPath {
   '/admin/projects/new': typeof AdminProjectsNewRoute
   '/admin/services/$slug': typeof AdminServicesSlugRoute
   '/admin/services/new': typeof AdminServicesNewRoute
+  '/api/auth/$': typeof ApiAuthSplatRoute
+  '/api/enquiry-photos/upload': typeof ApiEnquiryPhotosUploadRoute
+  '/api/media/upload': typeof ApiMediaUploadRoute
   '/admin/enquiries/': typeof AdminEnquiriesIndexRoute
   '/admin/pages/': typeof AdminPagesIndexRoute
   '/admin/projects/': typeof AdminProjectsIndexRoute
@@ -232,8 +281,10 @@ export interface FileRoutesByTo {
   '/faq': typeof FaqRoute
   '/privacy': typeof PrivacyRoute
   '/quote': typeof QuoteRoute
+  '/reviews': typeof ReviewsRoute
   '/terms': typeof TermsRoute
   '/admin/areas': typeof AdminAreasRoute
+  '/admin/login': typeof AdminLoginRoute
   '/admin/media': typeof AdminMediaRoute
   '/admin/navigation': typeof AdminNavigationRoute
   '/admin/reviews': typeof AdminReviewsRoute
@@ -241,6 +292,7 @@ export interface FileRoutesByTo {
   '/admin/settings': typeof AdminSettingsRoute
   '/projects/$slug': typeof ProjectsSlugRoute
   '/services/$slug': typeof ServicesSlugRoute
+  '/uploads/$': typeof UploadsSplatRoute
   '/admin': typeof AdminIndexRoute
   '/projects': typeof ProjectsIndexRoute
   '/services': typeof ServicesIndexRoute
@@ -250,6 +302,9 @@ export interface FileRoutesByTo {
   '/admin/projects/new': typeof AdminProjectsNewRoute
   '/admin/services/$slug': typeof AdminServicesSlugRoute
   '/admin/services/new': typeof AdminServicesNewRoute
+  '/api/auth/$': typeof ApiAuthSplatRoute
+  '/api/enquiry-photos/upload': typeof ApiEnquiryPhotosUploadRoute
+  '/api/media/upload': typeof ApiMediaUploadRoute
   '/admin/enquiries': typeof AdminEnquiriesIndexRoute
   '/admin/pages': typeof AdminPagesIndexRoute
   '/admin/projects': typeof AdminProjectsIndexRoute
@@ -259,14 +314,17 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
+  '/admin': typeof AdminRouteWithChildren
   '/areas': typeof AreasRoute
   '/contact': typeof ContactRoute
   '/cookies': typeof CookiesRoute
   '/faq': typeof FaqRoute
   '/privacy': typeof PrivacyRoute
   '/quote': typeof QuoteRoute
+  '/reviews': typeof ReviewsRoute
   '/terms': typeof TermsRoute
   '/admin/areas': typeof AdminAreasRoute
+  '/admin/login': typeof AdminLoginRoute
   '/admin/media': typeof AdminMediaRoute
   '/admin/navigation': typeof AdminNavigationRoute
   '/admin/reviews': typeof AdminReviewsRoute
@@ -274,6 +332,7 @@ export interface FileRoutesById {
   '/admin/settings': typeof AdminSettingsRoute
   '/projects/$slug': typeof ProjectsSlugRoute
   '/services/$slug': typeof ServicesSlugRoute
+  '/uploads/$': typeof UploadsSplatRoute
   '/admin/': typeof AdminIndexRoute
   '/projects/': typeof ProjectsIndexRoute
   '/services/': typeof ServicesIndexRoute
@@ -283,6 +342,9 @@ export interface FileRoutesById {
   '/admin/projects/new': typeof AdminProjectsNewRoute
   '/admin/services/$slug': typeof AdminServicesSlugRoute
   '/admin/services/new': typeof AdminServicesNewRoute
+  '/api/auth/$': typeof ApiAuthSplatRoute
+  '/api/enquiry-photos/upload': typeof ApiEnquiryPhotosUploadRoute
+  '/api/media/upload': typeof ApiMediaUploadRoute
   '/admin/enquiries/': typeof AdminEnquiriesIndexRoute
   '/admin/pages/': typeof AdminPagesIndexRoute
   '/admin/projects/': typeof AdminProjectsIndexRoute
@@ -293,14 +355,17 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/about'
+    | '/admin'
     | '/areas'
     | '/contact'
     | '/cookies'
     | '/faq'
     | '/privacy'
     | '/quote'
+    | '/reviews'
     | '/terms'
     | '/admin/areas'
+    | '/admin/login'
     | '/admin/media'
     | '/admin/navigation'
     | '/admin/reviews'
@@ -308,6 +373,7 @@ export interface FileRouteTypes {
     | '/admin/settings'
     | '/projects/$slug'
     | '/services/$slug'
+    | '/uploads/$'
     | '/admin/'
     | '/projects/'
     | '/services/'
@@ -317,6 +383,9 @@ export interface FileRouteTypes {
     | '/admin/projects/new'
     | '/admin/services/$slug'
     | '/admin/services/new'
+    | '/api/auth/$'
+    | '/api/enquiry-photos/upload'
+    | '/api/media/upload'
     | '/admin/enquiries/'
     | '/admin/pages/'
     | '/admin/projects/'
@@ -331,8 +400,10 @@ export interface FileRouteTypes {
     | '/faq'
     | '/privacy'
     | '/quote'
+    | '/reviews'
     | '/terms'
     | '/admin/areas'
+    | '/admin/login'
     | '/admin/media'
     | '/admin/navigation'
     | '/admin/reviews'
@@ -340,6 +411,7 @@ export interface FileRouteTypes {
     | '/admin/settings'
     | '/projects/$slug'
     | '/services/$slug'
+    | '/uploads/$'
     | '/admin'
     | '/projects'
     | '/services'
@@ -349,6 +421,9 @@ export interface FileRouteTypes {
     | '/admin/projects/new'
     | '/admin/services/$slug'
     | '/admin/services/new'
+    | '/api/auth/$'
+    | '/api/enquiry-photos/upload'
+    | '/api/media/upload'
     | '/admin/enquiries'
     | '/admin/pages'
     | '/admin/projects'
@@ -357,14 +432,17 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/about'
+    | '/admin'
     | '/areas'
     | '/contact'
     | '/cookies'
     | '/faq'
     | '/privacy'
     | '/quote'
+    | '/reviews'
     | '/terms'
     | '/admin/areas'
+    | '/admin/login'
     | '/admin/media'
     | '/admin/navigation'
     | '/admin/reviews'
@@ -372,6 +450,7 @@ export interface FileRouteTypes {
     | '/admin/settings'
     | '/projects/$slug'
     | '/services/$slug'
+    | '/uploads/$'
     | '/admin/'
     | '/projects/'
     | '/services/'
@@ -381,6 +460,9 @@ export interface FileRouteTypes {
     | '/admin/projects/new'
     | '/admin/services/$slug'
     | '/admin/services/new'
+    | '/api/auth/$'
+    | '/api/enquiry-photos/upload'
+    | '/api/media/upload'
     | '/admin/enquiries/'
     | '/admin/pages/'
     | '/admin/projects/'
@@ -390,34 +472,23 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AboutRoute: typeof AboutRoute
+  AdminRoute: typeof AdminRouteWithChildren
   AreasRoute: typeof AreasRoute
   ContactRoute: typeof ContactRoute
   CookiesRoute: typeof CookiesRoute
   FaqRoute: typeof FaqRoute
   PrivacyRoute: typeof PrivacyRoute
   QuoteRoute: typeof QuoteRoute
+  ReviewsRoute: typeof ReviewsRoute
   TermsRoute: typeof TermsRoute
-  AdminAreasRoute: typeof AdminAreasRoute
-  AdminMediaRoute: typeof AdminMediaRoute
-  AdminNavigationRoute: typeof AdminNavigationRoute
-  AdminReviewsRoute: typeof AdminReviewsRoute
-  AdminSeoRoute: typeof AdminSeoRoute
-  AdminSettingsRoute: typeof AdminSettingsRoute
   ProjectsSlugRoute: typeof ProjectsSlugRoute
   ServicesSlugRoute: typeof ServicesSlugRoute
-  AdminIndexRoute: typeof AdminIndexRoute
+  UploadsSplatRoute: typeof UploadsSplatRoute
   ProjectsIndexRoute: typeof ProjectsIndexRoute
   ServicesIndexRoute: typeof ServicesIndexRoute
-  AdminEnquiriesIdRoute: typeof AdminEnquiriesIdRoute
-  AdminPagesHomepageRoute: typeof AdminPagesHomepageRoute
-  AdminProjectsSlugRoute: typeof AdminProjectsSlugRoute
-  AdminProjectsNewRoute: typeof AdminProjectsNewRoute
-  AdminServicesSlugRoute: typeof AdminServicesSlugRoute
-  AdminServicesNewRoute: typeof AdminServicesNewRoute
-  AdminEnquiriesIndexRoute: typeof AdminEnquiriesIndexRoute
-  AdminPagesIndexRoute: typeof AdminPagesIndexRoute
-  AdminProjectsIndexRoute: typeof AdminProjectsIndexRoute
-  AdminServicesIndexRoute: typeof AdminServicesIndexRoute
+  ApiAuthSplatRoute: typeof ApiAuthSplatRoute
+  ApiEnquiryPhotosUploadRoute: typeof ApiEnquiryPhotosUploadRoute
+  ApiMediaUploadRoute: typeof ApiMediaUploadRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -434,6 +505,13 @@ declare module '@tanstack/react-router' {
       path: '/about'
       fullPath: '/about'
       preLoaderRoute: typeof AboutRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin': {
+      id: '/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AdminRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/areas': {
@@ -478,6 +556,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof QuoteRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/reviews': {
+      id: '/reviews'
+      path: '/reviews'
+      fullPath: '/reviews'
+      preLoaderRoute: typeof ReviewsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/terms': {
       id: '/terms'
       path: '/terms'
@@ -487,52 +572,59 @@ declare module '@tanstack/react-router' {
     }
     '/admin/': {
       id: '/admin/'
-      path: '/admin'
+      path: '/'
       fullPath: '/admin/'
       preLoaderRoute: typeof AdminIndexRouteImport
-      parentRoute: typeof rootRouteImport
+      parentRoute: typeof AdminRoute
     }
     '/admin/areas': {
       id: '/admin/areas'
-      path: '/admin/areas'
+      path: '/areas'
       fullPath: '/admin/areas'
       preLoaderRoute: typeof AdminAreasRouteImport
-      parentRoute: typeof rootRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/login': {
+      id: '/admin/login'
+      path: '/login'
+      fullPath: '/admin/login'
+      preLoaderRoute: typeof AdminLoginRouteImport
+      parentRoute: typeof AdminRoute
     }
     '/admin/media': {
       id: '/admin/media'
-      path: '/admin/media'
+      path: '/media'
       fullPath: '/admin/media'
       preLoaderRoute: typeof AdminMediaRouteImport
-      parentRoute: typeof rootRouteImport
+      parentRoute: typeof AdminRoute
     }
     '/admin/navigation': {
       id: '/admin/navigation'
-      path: '/admin/navigation'
+      path: '/navigation'
       fullPath: '/admin/navigation'
       preLoaderRoute: typeof AdminNavigationRouteImport
-      parentRoute: typeof rootRouteImport
+      parentRoute: typeof AdminRoute
     }
     '/admin/reviews': {
       id: '/admin/reviews'
-      path: '/admin/reviews'
+      path: '/reviews'
       fullPath: '/admin/reviews'
       preLoaderRoute: typeof AdminReviewsRouteImport
-      parentRoute: typeof rootRouteImport
+      parentRoute: typeof AdminRoute
     }
     '/admin/seo': {
       id: '/admin/seo'
-      path: '/admin/seo'
+      path: '/seo'
       fullPath: '/admin/seo'
       preLoaderRoute: typeof AdminSeoRouteImport
-      parentRoute: typeof rootRouteImport
+      parentRoute: typeof AdminRoute
     }
     '/admin/settings': {
       id: '/admin/settings'
-      path: '/admin/settings'
+      path: '/settings'
       fullPath: '/admin/settings'
       preLoaderRoute: typeof AdminSettingsRouteImport
-      parentRoute: typeof rootRouteImport
+      parentRoute: typeof AdminRoute
     }
     '/projects/': {
       id: '/projects/'
@@ -562,100 +654,137 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ServicesSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/uploads/$': {
+      id: '/uploads/$'
+      path: '/uploads/$'
+      fullPath: '/uploads/$'
+      preLoaderRoute: typeof UploadsSplatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/admin/enquiries/': {
       id: '/admin/enquiries/'
-      path: '/admin/enquiries'
+      path: '/enquiries'
       fullPath: '/admin/enquiries/'
       preLoaderRoute: typeof AdminEnquiriesIndexRouteImport
-      parentRoute: typeof rootRouteImport
+      parentRoute: typeof AdminRoute
     }
     '/admin/enquiries/$id': {
       id: '/admin/enquiries/$id'
-      path: '/admin/enquiries/$id'
+      path: '/enquiries/$id'
       fullPath: '/admin/enquiries/$id'
       preLoaderRoute: typeof AdminEnquiriesIdRouteImport
-      parentRoute: typeof rootRouteImport
+      parentRoute: typeof AdminRoute
     }
     '/admin/pages/': {
       id: '/admin/pages/'
-      path: '/admin/pages'
+      path: '/pages'
       fullPath: '/admin/pages/'
       preLoaderRoute: typeof AdminPagesIndexRouteImport
-      parentRoute: typeof rootRouteImport
+      parentRoute: typeof AdminRoute
     }
     '/admin/pages/homepage': {
       id: '/admin/pages/homepage'
-      path: '/admin/pages/homepage'
+      path: '/pages/homepage'
       fullPath: '/admin/pages/homepage'
       preLoaderRoute: typeof AdminPagesHomepageRouteImport
-      parentRoute: typeof rootRouteImport
+      parentRoute: typeof AdminRoute
     }
     '/admin/projects/': {
       id: '/admin/projects/'
-      path: '/admin/projects'
+      path: '/projects'
       fullPath: '/admin/projects/'
       preLoaderRoute: typeof AdminProjectsIndexRouteImport
-      parentRoute: typeof rootRouteImport
+      parentRoute: typeof AdminRoute
     }
     '/admin/projects/$slug': {
       id: '/admin/projects/$slug'
-      path: '/admin/projects/$slug'
+      path: '/projects/$slug'
       fullPath: '/admin/projects/$slug'
       preLoaderRoute: typeof AdminProjectsSlugRouteImport
-      parentRoute: typeof rootRouteImport
+      parentRoute: typeof AdminRoute
     }
     '/admin/projects/new': {
       id: '/admin/projects/new'
-      path: '/admin/projects/new'
+      path: '/projects/new'
       fullPath: '/admin/projects/new'
       preLoaderRoute: typeof AdminProjectsNewRouteImport
-      parentRoute: typeof rootRouteImport
+      parentRoute: typeof AdminRoute
     }
     '/admin/services/': {
       id: '/admin/services/'
-      path: '/admin/services'
+      path: '/services'
       fullPath: '/admin/services/'
       preLoaderRoute: typeof AdminServicesIndexRouteImport
-      parentRoute: typeof rootRouteImport
+      parentRoute: typeof AdminRoute
     }
     '/admin/services/$slug': {
       id: '/admin/services/$slug'
-      path: '/admin/services/$slug'
+      path: '/services/$slug'
       fullPath: '/admin/services/$slug'
       preLoaderRoute: typeof AdminServicesSlugRouteImport
-      parentRoute: typeof rootRouteImport
+      parentRoute: typeof AdminRoute
     }
     '/admin/services/new': {
       id: '/admin/services/new'
-      path: '/admin/services/new'
+      path: '/services/new'
       fullPath: '/admin/services/new'
       preLoaderRoute: typeof AdminServicesNewRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/api/auth/$': {
+      id: '/api/auth/$'
+      path: '/api/auth/$'
+      fullPath: '/api/auth/$'
+      preLoaderRoute: typeof ApiAuthSplatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/enquiry-photos/upload': {
+      id: '/api/enquiry-photos/upload'
+      path: '/api/enquiry-photos/upload'
+      fullPath: '/api/enquiry-photos/upload'
+      preLoaderRoute: typeof ApiEnquiryPhotosUploadRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/media/upload': {
+      id: '/api/media/upload'
+      path: '/api/media/upload'
+      fullPath: '/api/media/upload'
+      preLoaderRoute: typeof ApiMediaUploadRouteImport
       parentRoute: typeof rootRouteImport
     }
   }
 }
 
-const rootRouteChildren: RootRouteChildren = {
-  IndexRoute: IndexRoute,
-  AboutRoute: AboutRoute,
-  AreasRoute: AreasRoute,
-  ContactRoute: ContactRoute,
-  CookiesRoute: CookiesRoute,
-  FaqRoute: FaqRoute,
-  PrivacyRoute: PrivacyRoute,
-  QuoteRoute: QuoteRoute,
-  TermsRoute: TermsRoute,
+interface AdminRouteChildren {
+  AdminAreasRoute: typeof AdminAreasRoute
+  AdminLoginRoute: typeof AdminLoginRoute
+  AdminMediaRoute: typeof AdminMediaRoute
+  AdminNavigationRoute: typeof AdminNavigationRoute
+  AdminReviewsRoute: typeof AdminReviewsRoute
+  AdminSeoRoute: typeof AdminSeoRoute
+  AdminSettingsRoute: typeof AdminSettingsRoute
+  AdminIndexRoute: typeof AdminIndexRoute
+  AdminEnquiriesIdRoute: typeof AdminEnquiriesIdRoute
+  AdminPagesHomepageRoute: typeof AdminPagesHomepageRoute
+  AdminProjectsSlugRoute: typeof AdminProjectsSlugRoute
+  AdminProjectsNewRoute: typeof AdminProjectsNewRoute
+  AdminServicesSlugRoute: typeof AdminServicesSlugRoute
+  AdminServicesNewRoute: typeof AdminServicesNewRoute
+  AdminEnquiriesIndexRoute: typeof AdminEnquiriesIndexRoute
+  AdminPagesIndexRoute: typeof AdminPagesIndexRoute
+  AdminProjectsIndexRoute: typeof AdminProjectsIndexRoute
+  AdminServicesIndexRoute: typeof AdminServicesIndexRoute
+}
+
+const AdminRouteChildren: AdminRouteChildren = {
   AdminAreasRoute: AdminAreasRoute,
+  AdminLoginRoute: AdminLoginRoute,
   AdminMediaRoute: AdminMediaRoute,
   AdminNavigationRoute: AdminNavigationRoute,
   AdminReviewsRoute: AdminReviewsRoute,
   AdminSeoRoute: AdminSeoRoute,
   AdminSettingsRoute: AdminSettingsRoute,
-  ProjectsSlugRoute: ProjectsSlugRoute,
-  ServicesSlugRoute: ServicesSlugRoute,
   AdminIndexRoute: AdminIndexRoute,
-  ProjectsIndexRoute: ProjectsIndexRoute,
-  ServicesIndexRoute: ServicesIndexRoute,
   AdminEnquiriesIdRoute: AdminEnquiriesIdRoute,
   AdminPagesHomepageRoute: AdminPagesHomepageRoute,
   AdminProjectsSlugRoute: AdminProjectsSlugRoute,
@@ -667,6 +796,40 @@ const rootRouteChildren: RootRouteChildren = {
   AdminProjectsIndexRoute: AdminProjectsIndexRoute,
   AdminServicesIndexRoute: AdminServicesIndexRoute,
 }
+
+const AdminRouteWithChildren = AdminRoute._addFileChildren(AdminRouteChildren)
+
+const rootRouteChildren: RootRouteChildren = {
+  IndexRoute: IndexRoute,
+  AboutRoute: AboutRoute,
+  AdminRoute: AdminRouteWithChildren,
+  AreasRoute: AreasRoute,
+  ContactRoute: ContactRoute,
+  CookiesRoute: CookiesRoute,
+  FaqRoute: FaqRoute,
+  PrivacyRoute: PrivacyRoute,
+  QuoteRoute: QuoteRoute,
+  ReviewsRoute: ReviewsRoute,
+  TermsRoute: TermsRoute,
+  ProjectsSlugRoute: ProjectsSlugRoute,
+  ServicesSlugRoute: ServicesSlugRoute,
+  UploadsSplatRoute: UploadsSplatRoute,
+  ProjectsIndexRoute: ProjectsIndexRoute,
+  ServicesIndexRoute: ServicesIndexRoute,
+  ApiAuthSplatRoute: ApiAuthSplatRoute,
+  ApiEnquiryPhotosUploadRoute: ApiEnquiryPhotosUploadRoute,
+  ApiMediaUploadRoute: ApiMediaUploadRoute,
+}
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
+
+import type { getRouter } from './router.tsx'
+import type { startInstance } from './start.ts'
+declare module '@tanstack/react-start' {
+  interface Register {
+    ssr: true
+    router: Awaited<ReturnType<typeof getRouter>>
+    config: Awaited<ReturnType<typeof startInstance.getOptions>>
+  }
+}

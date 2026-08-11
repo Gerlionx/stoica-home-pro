@@ -41,7 +41,7 @@ export const serviceContent: Record<string, ServiceContent> = {
       title: "Practical repairs and maintenance",
       body: [
         "Work is grouped into five straightforward categories: repairs, mounting, installation, maintenance and finishing. You describe the problem; the sensible fix is agreed before anything starts.",
-        "Anything requiring regulated electrical, gas or telecoms qualifications is referred on rather than attempted. " + common.hint,
+        "Anything requiring regulated electrical or gas qualifications is referred on rather than attempted. " + common.hint,
       ],
     },
     included: [
@@ -271,7 +271,7 @@ export const serviceContent: Record<string, ServiceContent> = {
     faqs: [
       { q: "Will you sell me equipment I don't need?", a: "No. If moving the router solves it, that's the recommendation. Equipment is only suggested where it genuinely helps." },
       { q: "Do you work with my existing router?", a: "Wherever possible, yes. Provider-supplied routers are usually kept in place." },
-      { q: "Do you do regulated telecoms work?", a: "No. Work on the incoming line, Openreach infrastructure or regulated electrical installations is referred on." },
+      { q: "Do you do regulated telecoms or electrical work?", a: "Alin’s background is telecommunications engineering, including years on Openreach network infrastructure. For home jobs he handles customer-side networking, cabling and fibre where it fits. Official Openreach line provision or faults on the operator’s network, and any work that must be done by a qualified electrician, are arranged separately when needed." },
     ],
     related: ["ethernet-data-cabling", "garden-office-internet", "assembly-mounting"],
     meta: {
@@ -308,6 +308,7 @@ export const serviceContent: Record<string, ServiceContent> = {
     },
     included: [
       "CAT5e / CAT6 cable runs within the home",
+      "Fibre runs where a wired optical link is the better answer",
       "Wall-mounted data points and faceplates",
       "Patch panels and small network cabinets",
       "Access point cabling (PoE-ready runs)",

@@ -1,8 +1,8 @@
-import { Link } from "@tanstack/react-router";
+import { Link, useLoaderData } from "@tanstack/react-router";
 import { useState, type ReactNode } from "react";
 import { ArrowRight, Plus, Minus, Star } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { business, processSteps, projects, reviews, trustPoints, type Project } from "@/data/mock";
+import { business as fallbackBusiness, processSteps, trustPoints, type Project } from "@/data/mock";
 
 export function Section({
   children,
@@ -16,7 +16,7 @@ export function Section({
   return (
     <section
       className={cn(
-        "py-16 md:py-24",
+        "py-14 sm:py-16 md:py-24",
         tone === "surface" && "bg-surface-2",
         tone === "deep" && "bg-stone-deep text-primary-foreground",
         className,
@@ -61,12 +61,14 @@ export function ButtonLink({
   children,
   variant = "primary",
   params,
+  hash,
   className,
 }: {
   to: string;
   children: ReactNode;
   variant?: "primary" | "outline" | "light" | "ghost";
   params?: Record<string, string>;
+  hash?: string;
   className?: string;
 }) {
   const base =
@@ -78,7 +80,12 @@ export function ButtonLink({
     ghost: "text-foreground hover:text-primary px-0",
   }[variant];
   return (
-    <Link to={to as never} params={(params ?? {}) as never} className={cn(base, styles, className)}>
+    <Link
+      to={to as never}
+      params={(params ?? {}) as never}
+      hash={hash}
+      className={cn(base, styles, className)}
+    >
       {children}
       <ArrowRight className="size-3.5" />
     </Link>
@@ -125,8 +132,8 @@ export function PageHero({
           <p className="max-w-[46ch] text-[1.05rem] leading-relaxed text-muted-foreground lg:pb-3">{intro}</p>
         </div>
         {image && (
-          <div className="media-frame mt-12 aspect-[16/8]">
-            <img src={image} alt="" loading="lazy" className="size-full object-cover" />
+          <div className="media-frame-fit mt-12">
+            <img src={image} alt="" loading="lazy" className="media-frame-fit-img" />
           </div>
         )}
       </div>
@@ -135,14 +142,20 @@ export function PageHero({
 }
 
 export function ProjectCard({ project, size = "default" }: { project: Project; size?: "default" | "large" }) {
+  void size;
   return (
     <Link
       to="/projects/$slug"
       params={{ slug: project.slug }}
       className="group block"
     >
-      <div className={cn("media-frame", project.ratio === "tall" ? "aspect-[4/5]" : "aspect-[4/3]", size === "large" && "aspect-[16/10]")}>
-        <img src={project.image} alt={project.title} loading="lazy" className="reveal-img size-full object-cover" />
+      <div className="overflow-hidden rounded-sm">
+        <img
+          src={project.image}
+          alt={project.title}
+          loading="lazy"
+          className="media-photo-fluid transition duration-700 ease-out group-hover:scale-[1.02]"
+        />
       </div>
       <div className="mt-5 flex items-start justify-between gap-4">
         <div>
@@ -218,21 +231,32 @@ export function TrustBlock() {
   );
 }
 
-export function ReviewsBlock() {
+export function ReviewsBlock({ limit }: { limit?: number }) {
+  const { reviews } = useLoaderData({ from: "__root__" });
+  const items = typeof limit === "number" ? reviews.slice(0, limit) : reviews;
   return (
-    <div className="grid gap-8 md:grid-cols-3">
-      {reviews.map((r, i) => (
-        <figure key={i} className="flex flex-col border-t border-border pt-6">
+    <div className="grid gap-8 sm:grid-cols-2 md:grid-cols-3">
+      {items.map((r) => (
+        <figure key={r.id} className="flex flex-col border-t border-border pt-6">
           <div className="flex gap-0.5 text-copper" aria-label={`${r.rating} out of 5`}>
             {Array.from({ length: r.rating }).map((_, k) => (
               <Star key={k} className="size-3.5 fill-current" />
             ))}
           </div>
-          <blockquote className="mt-5 flex-1 text-[1.02rem] leading-relaxed">{r.body}</blockquote>
+          {r.serviceLabel && <p className="eyebrow mt-4">{r.serviceLabel}</p>}
+          <blockquote className="mt-3 flex-1 text-[1.02rem] leading-relaxed">{r.body}</blockquote>
           <figcaption className="mt-6 text-sm">
-            <span className="font-medium">{r.name}</span>
+            <span className="font-medium">{r.authorName}</span>
             <span className="text-muted-foreground"> · {r.area}</span>
-            <p className="eyebrow mt-2">{r.source}</p>
+            <p className="eyebrow mt-2">
+              {r.sourceUrl ? (
+                <a href={r.sourceUrl} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4">
+                  {r.source}
+                </a>
+              ) : (
+                r.source
+              )}
+            </p>
           </figcaption>
         </figure>
       ))}
@@ -241,7 +265,8 @@ export function ReviewsBlock() {
 }
 
 export function RelatedProjects({ exclude }: { exclude?: string }) {
-  const items = projects.filter((p) => p.status === "Published" && p.slug !== exclude).slice(0, 3);
+  const { projects } = useLoaderData({ from: "__root__" });
+  const items = projects.filter((p) => p.slug !== exclude).slice(0, 3);
   return (
     <div className="grid gap-10 md:grid-cols-3">
       {items.map((p) => (
@@ -258,20 +283,25 @@ export function FinalCta({
   title?: string;
   body?: string;
 }) {
+  const { business } = useLoaderData({ from: "__root__" });
+  const phone = business?.phone ?? fallbackBusiness.phone;
+  const phoneLabel = business?.phoneLabel ?? fallbackBusiness.phoneLabel;
   return (
     <section className="bg-stone-deep text-primary-foreground">
-      <div className="shell grid gap-10 py-20 md:grid-cols-[1.2fr_1fr] md:items-end md:py-28">
+      <div className="shell grid gap-10 py-16 sm:py-20 md:grid-cols-[1.2fr_1fr] md:items-end md:py-28">
         <div>
           <h2 className="display-lg max-w-[16ch]">{title}</h2>
           <p className="mt-6 max-w-[46ch] text-[1.05rem] leading-relaxed text-primary-foreground/70">{body}</p>
         </div>
-        <div className="flex flex-col gap-3 sm:flex-row md:justify-end">
-          <ButtonLink to="/quote" variant="light">Request a quote</ButtonLink>
+        <div className="flex w-full flex-col gap-3 sm:flex-row md:justify-end">
+          <ButtonLink to="/quote" variant="light" className="w-full sm:w-auto">
+            Request a quote
+          </ButtonLink>
           <a
-            href={`tel:${business.phone.replace(/\s/g, "")}`}
-            className="inline-flex min-h-[48px] items-center justify-center rounded-sm border border-primary-foreground/25 px-6 text-[0.8rem] font-medium tracking-[0.12em] uppercase transition-colors hover:bg-primary-foreground/10"
+            href={`tel:${phone.replace(/\s/g, "")}`}
+            className="inline-flex min-h-[48px] w-full items-center justify-center rounded-sm border border-primary-foreground/25 px-6 text-[0.8rem] font-medium tracking-[0.12em] uppercase transition-colors hover:bg-primary-foreground/10 sm:w-auto"
           >
-            {business.phoneLabel}
+            {phoneLabel}
           </a>
         </div>
       </div>

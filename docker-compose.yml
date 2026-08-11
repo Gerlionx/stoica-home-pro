@@ -1,0 +1,59 @@
+# LAN / Tailscale preview of Stoica Home Services on Cerberus
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: stoica-home-pro-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: stoica
+      POSTGRES_PASSWORD: stoica_dev_change_me
+      POSTGRES_DB: stoica
+    # Host 3000 untouched — Postgres only on loopback 15436
+    ports:
+      - "127.0.0.1:15436:5432"
+    volumes:
+      - stoica_pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U stoica -d stoica"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  web:
+    build: .
+    image: stoica-home-pro:preview
+    container_name: stoica-home-pro
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      # Reachable from Windows PC on LAN and Tailscale — NOT host :3000
+      - "192.168.0.3:8095:3000"
+      - "100.127.144.93:8095:3000"
+    volumes:
+      - stoica_uploads:/app/uploads
+    env_file:
+      - .env
+    environment:
+      NODE_ENV: production
+      HOST: 0.0.0.0
+      PORT: "3000"
+      NITRO_HOST: 0.0.0.0
+      NITRO_PORT: "3000"
+      # Container Postgres — overrides host DATABASE_URL from .env
+      DATABASE_URL: postgresql://stoica:stoica_dev_change_me@db:5432/stoica
+      # BETTER_AUTH_SECRET / BETTER_AUTH_URL / APP_URL come from .env (HTTPS live).
+      # Enquiry email notifications — inert until EMAIL_ENABLED=true and SMTP_* are set
+      # (see src/lib/email.ts + .env.example). Left disabled for this deployment.
+      EMAIL_ENABLED: "false"
+      SMTP_HOST: ""
+      SMTP_PORT: ""
+      SMTP_USER: ""
+      SMTP_PASS: ""
+      EMAIL_FROM: ""
+      EMAIL_TO: ""
+
+volumes:
+  stoica_pg_data:
+  stoica_uploads:

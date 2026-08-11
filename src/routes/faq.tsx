@@ -1,9 +1,13 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { SiteLayout } from "@/components/site/SiteLayout";
 import { ButtonLink, Faq, FinalCta, PageHero, Section } from "@/components/site/blocks";
-import { faqs } from "@/data/mock";
+import { fetchSiteFaqsFn, fetchSiteSettingsFn } from "@/lib/content";
 
 export const Route = createFileRoute("/faq")({
+  loader: async () => {
+    const [faqs, siteSettings] = await Promise.all([fetchSiteFaqsFn(), fetchSiteSettingsFn()]);
+    return { faqs, siteSettings };
+  },
   head: () => ({
     meta: [
       { title: "FAQ — Quotes, Coverage & Services | Stoica Home Services" },
@@ -16,12 +20,19 @@ export const Route = createFileRoute("/faq")({
 });
 
 function FaqPage() {
+  const { faqs, siteSettings } = Route.useLoaderData();
+  const items = faqs.map((f) => ({ q: f.question, a: f.answer }));
+  const faqPage = siteSettings?.pagesJson?.faq;
+  const heroTitle = faqPage?.heroTitle || "Questions, answered plainly.";
+  const heroIntro =
+    faqPage?.heroIntro ||
+    "Coverage, materials, networking, quoting and how the business works — the things people usually ask before getting in touch.";
   return (
     <SiteLayout>
       <PageHero
         eyebrow="FAQ"
-        title="Questions, answered plainly."
-        intro="Where a factual answer still needs confirming, it's marked as placeholder content for this prototype."
+        title={heroTitle}
+        intro={heroIntro}
         crumbs={[{ label: "FAQ" }]}
       />
       <Section>
@@ -31,7 +42,7 @@ function FaqPage() {
             <h2 className="display-md mt-4 max-w-[14ch]">Just describe the problem.</h2>
             <div className="mt-8"><ButtonLink to="/quote">Request a quote</ButtonLink></div>
           </div>
-          <Faq items={faqs} />
+          <Faq items={items} />
         </div>
       </Section>
       <FinalCta />

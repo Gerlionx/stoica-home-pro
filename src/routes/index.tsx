@@ -1,7 +1,9 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useLoaderData } from "@tanstack/react-router";
 import { useState } from "react";
 import { ArrowRight } from "lucide-react";
 import { SiteLayout } from "@/components/site/SiteLayout";
+import { EnlargeableImage } from "@/components/site/ImageLightbox";
+import { OwnerPortrait } from "@/components/site/OwnerPortrait";
 import {
   ButtonLink,
   Faq,
@@ -13,49 +15,61 @@ import {
   SectionHead,
   TrustBlock,
 } from "@/components/site/blocks";
-import { business, faqs, img, problems, projects } from "@/data/mock";
+import { business as fallbackBusiness, img, problems } from "@/data/mock";
+import { fetchSiteSettingsFn } from "@/lib/content";
 
 export const Route = createFileRoute("/")({
-  head: () => ({
-    meta: [
-      { title: "Stoica Home Services — Home, Garden & Connectivity in Aberdeen" },
-      {
-        name: "description",
-        content:
-          "Home repairs, painting, assembly and garden jobs plus Wi-Fi, Ethernet and home networking across Aberdeen. Owner-operated by Alin Stoica.",
-      },
-      { property: "og:title", content: "Stoica Home Services — Aberdeen" },
-      {
-        property: "og:description",
-        content:
-          "Practical solutions for a better home. Repairs, painting, assembly, garden work and home connectivity across Aberdeen.",
-      },
-    ],
-  }),
+  loader: async () => {
+    const siteSettings = await fetchSiteSettingsFn();
+    return { siteSettings };
+  },
+  head: ({ loaderData }) => {
+    const settings = loaderData?.siteSettings;
+    return {
+      meta: [
+        { title: settings?.homepageSeoTitle || "Stoica Home Services — Home, Garden & Connectivity in Aberdeen" },
+        {
+          name: "description",
+          content:
+            settings?.homepageSeoDescription ||
+            "Home repairs, painting, assembly and garden jobs plus Wi-Fi, Ethernet and home networking across Aberdeen. Owner-operated by Alin Stoica.",
+        },
+        { property: "og:title", content: "Stoica Home Services — Aberdeen" },
+        {
+          property: "og:description",
+          content:
+            "Practical solutions for a better home. Repairs, painting, assembly, garden work and home connectivity across Aberdeen.",
+        },
+      ],
+    };
+  },
   component: HomePage,
 });
 
 const gateways = [
   {
     name: "Home",
-    to: "/services/$slug",
+    to: "/services/$slug" as const,
     slug: "home-maintenance",
     copy: "Repairs, painting, mounting, assembly and everyday maintenance.",
-    image: img.serviceHome,
+    fallback: img.serviceHome,
+    settingKey: "homepageGatewayHomeImageUrl" as const,
   },
   {
     name: "Garden",
-    to: "/services/$slug",
+    to: "/services/$slug" as const,
     slug: "garden-outdoor",
     copy: "Outdoor assembly, maintenance and practical garden jobs.",
-    image: img.workPergola,
+    fallback: img.workPergola,
+    settingKey: "homepageGatewayGardenImageUrl" as const,
   },
   {
     name: "Connectivity",
-    to: "/services/$slug",
+    to: "/services/$slug" as const,
     slug: "wifi-home-networking",
     copy: "Wi-Fi problems, Ethernet, home networking and internet beyond the house.",
-    image: img.serviceConnectivity,
+    fallback: img.serviceConnectivity,
+    settingKey: "homepageGatewayConnectivityImageUrl" as const,
   },
 ];
 
@@ -70,7 +84,18 @@ const scenarios = [
 
 function HomePage() {
   const [active, setActive] = useState(0);
-  const published = projects.filter((p) => p.status === "Published");
+  const { siteSettings } = Route.useLoaderData();
+  const { business, projects, faqs } = useLoaderData({ from: "__root__" });
+  const heroTitle = siteSettings?.homepageHeroTitle;
+  const heroIntro = siteSettings?.homepageHeroIntro;
+  const faqItems = faqs.map((f) => ({ q: f.question, a: f.answer }));
+  const ownerPhoto = siteSettings?.ownerPhotoUrl || img.alinPortrait;
+  const heroImage = siteSettings?.homepageHeroImageUrl || img.heroHome;
+  const connectivityFeatureImage = siteSettings?.homepageConnectivityFeatureImageUrl || img.workWifi;
+  const gatewayImages = gateways.map((g) => ({
+    ...g,
+    image: (siteSettings?.[g.settingKey] as string | null | undefined) || g.fallback,
+  }));
 
   return (
     <SiteLayout>
@@ -80,13 +105,17 @@ function HomePage() {
           <div>
             <p className="eyebrow">Aberdeen &amp; surrounding areas</p>
             <h1 className="display-xl mt-6">
-              Practical solutions
-              <br />
-              for a better home.
+              {heroTitle ?? (
+                <>
+                  Practical solutions
+                  <br />
+                  for a better home.
+                </>
+              )}
             </h1>
             <p className="mt-8 max-w-[48ch] text-[1.1rem] leading-relaxed text-muted-foreground">
-              Home repairs, improvements, painting and practical jobs — plus Wi-Fi, Ethernet and home
-              networking across Aberdeen. One person, one point of contact.
+              {heroIntro ||
+                "Home repairs, improvements, painting and practical jobs — plus Wi-Fi, Ethernet and home networking across Aberdeen. One person, one point of contact."}
             </p>
             <div className="mt-10 flex flex-col gap-3 sm:flex-row">
               <ButtonLink to="/quote">Request a quote</ButtonLink>
@@ -100,13 +129,10 @@ function HomePage() {
           </div>
 
           <div className="relative">
-            <div className="media-frame aspect-[4/3]">
-              <img
-                src={img.heroHome}
+            <div className="media-frame-fit">
+              <EnlargeableImage
+                src={heroImage}
                 alt="Fitting an oak shelf in a bright Aberdeen home"
-                width={1600}
-                height={1200}
-                className="size-full object-cover"
               />
             </div>
             <div className="mt-4 grid grid-cols-3 gap-4">
@@ -127,15 +153,20 @@ function HomePage() {
           action={<ButtonLink to="/services" variant="ghost">All services</ButtonLink>}
         />
         <div className="mt-12 grid gap-8 md:grid-cols-3">
-          {gateways.map((g) => (
+          {gatewayImages.map((g) => (
             <Link
               key={g.name}
               to={g.to}
               params={{ slug: g.slug }}
               className="group flex flex-col"
             >
-              <div className="media-frame aspect-[3/4]">
-                <img src={g.image} alt={g.name} loading="lazy" className="reveal-img size-full object-cover" />
+              <div className="overflow-hidden rounded-sm">
+                <img
+                  src={g.image}
+                  alt={g.name}
+                  loading="lazy"
+                  className="media-photo-fluid transition duration-700 ease-out group-hover:scale-[1.02]"
+                />
               </div>
               <h3 className="display-md mt-6">{g.name}.</h3>
               <p className="mt-3 max-w-[30ch] text-[0.98rem] leading-relaxed text-muted-foreground">{g.copy}</p>
@@ -213,8 +244,11 @@ function HomePage() {
                 need it? The house gets assessed first, then a practical wired or wireless solution is
                 recommended — explained without the jargon.
               </p>
-              <div className="media-frame mt-10 aspect-[16/10]">
-                <img src={img.workWifi} alt="Discreet wall-mounted access point" loading="lazy" className="size-full object-cover" />
+              <div className="media-frame-fit mt-10">
+                <EnlargeableImage
+                  src={connectivityFeatureImage}
+                  alt="Discreet wall-mounted access point"
+                />
               </div>
             </div>
 
@@ -242,7 +276,7 @@ function HomePage() {
           action={<ButtonLink to="/projects" variant="ghost">All projects</ButtonLink>}
         />
         <div className="mt-12 grid gap-x-8 gap-y-14 md:grid-cols-2 lg:grid-cols-3">
-          {published.slice(0, 5).map((p) => (
+          {projects.slice(0, 5).map((p) => (
             <ProjectCard key={p.slug} project={p} />
           ))}
           <div className="flex flex-col justify-end border-t border-border pt-6">
@@ -259,10 +293,8 @@ function HomePage() {
 
       {/* Meet Alin */}
       <Section tone="surface">
-        <div className="grid gap-12 lg:grid-cols-[0.8fr_1fr] lg:gap-20">
-          <div className="media-frame aspect-[4/5] lg:aspect-[3/4]">
-            <img src={img.alinPortrait} alt="Alin Stoica" loading="lazy" className="size-full object-cover" />
-          </div>
+        <div className="grid items-center gap-12 lg:grid-cols-[minmax(0,19rem)_1fr] lg:gap-16 xl:gap-20">
+          <OwnerPortrait src={ownerPhoto} alt="Alin Stoica, owner of Stoica Home Services" size="md" />
           <div className="flex flex-col justify-center">
             <p className="eyebrow">Meet Alin</p>
             <h2 className="display-lg mt-5 max-w-[16ch]">The person you speak to is the person doing the work.</h2>
@@ -303,12 +335,22 @@ function HomePage() {
       {/* Reviews */}
       <Section>
         <SectionHead
-          eyebrow="Sample reviews"
+          eyebrow="Customer reviews"
           title="What customers say."
-          intro="The reviews below are clearly marked sample content for this prototype and will be replaced with genuine customer reviews."
+          intro="Real feedback from jobs around Aberdeen — home repairs, garden work and connectivity."
+          action={
+            <div className="flex flex-wrap gap-x-6 gap-y-2 md:justify-end">
+              <ButtonLink to="/reviews" variant="ghost">
+                All reviews
+              </ButtonLink>
+              <ButtonLink to="/reviews" hash="leave-a-review" variant="outline">
+                Leave a review
+              </ButtonLink>
+            </div>
+          }
         />
         <div className="mt-12">
-          <ReviewsBlock />
+          <ReviewsBlock limit={6} />
         </div>
       </Section>
 
@@ -322,12 +364,14 @@ function HomePage() {
               <ButtonLink to="/faq" variant="outline">All questions</ButtonLink>
             </div>
           </div>
-          <Faq items={faqs.slice(0, 5)} />
+          <Faq items={faqItems.slice(0, 6)} />
         </div>
       </Section>
 
       <FinalCta />
-      <div className="sr-only">Contact {business.name} on {business.phoneLabel}.</div>
+      <div className="sr-only">
+        Contact {business?.name ?? fallbackBusiness.name} on {business?.phoneLabel ?? fallbackBusiness.phoneLabel}.
+      </div>
     </SiteLayout>
   );
 }

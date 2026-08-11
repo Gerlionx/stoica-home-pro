@@ -1,16 +1,24 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { useState } from "react";
 import { GripVertical, Eye, EyeOff } from "lucide-react";
+import { toast } from "sonner";
 import { AdminButton, AdminLayout, AdminPageHeader, Field, inputClass } from "@/components/admin/AdminLayout";
-import { mediaLibrary } from "@/data/mock";
+import { HomepageImageSlot } from "@/components/admin/ImagePickers";
+import { img } from "@/data/mock";
+import { fetchMediaFn, fetchSiteSettingsAdminFn, updateSiteSettingsFn } from "@/lib/content";
 
 export const Route = createFileRoute("/admin/pages/homepage")({
+  loader: async () => {
+    const [siteSettings, media] = await Promise.all([fetchSiteSettingsAdminFn(), fetchMediaFn()]);
+    return { siteSettings, media };
+  },
   head: () => ({
     meta: [
       { title: "Homepage | Stoica Admin" },
-      { name: "description", content: "Edit homepage sections." },
+      { name: "description", content: "Edit homepage copy and photos." },
       { name: "robots", content: "noindex" },
       { property: "og:title", content: "Homepage | Stoica Admin" },
-      { property: "og:description", content: "Edit homepage sections." },
+      { property: "og:description", content: "Edit homepage copy and photos." },
     ],
   }),
   component: HomepageEditor,
@@ -19,13 +27,72 @@ export const Route = createFileRoute("/admin/pages/homepage")({
 const sections = ["Hero", "Service introduction", "Connectivity feature", "Projects", "About", "Reviews", "FAQ", "Final CTA"];
 
 function HomepageEditor() {
+  const { siteSettings, media } = Route.useLoaderData();
+  const [heroTitle, setHeroTitle] = useState(
+    siteSettings?.homepageHeroTitle ?? "Practical solutions for a better home.",
+  );
+  const [heroIntro, setHeroIntro] = useState(
+    siteSettings?.homepageHeroIntro ??
+      "Home repairs, improvements, painting and practical jobs — plus Wi-Fi, Ethernet and home networking across Aberdeen.",
+  );
+  const [aboutIntro, setAboutIntro] = useState(siteSettings?.aboutIntro ?? "");
+  const [heroImageUrl, setHeroImageUrl] = useState<string | null>(siteSettings?.homepageHeroImageUrl ?? null);
+  const [gatewayHome, setGatewayHome] = useState<string | null>(siteSettings?.homepageGatewayHomeImageUrl ?? null);
+  const [gatewayGarden, setGatewayGarden] = useState<string | null>(siteSettings?.homepageGatewayGardenImageUrl ?? null);
+  const [gatewayConnectivity, setGatewayConnectivity] = useState<string | null>(
+    siteSettings?.homepageGatewayConnectivityImageUrl ?? null,
+  );
+  const [connectivityFeature, setConnectivityFeature] = useState<string | null>(
+    siteSettings?.homepageConnectivityFeatureImageUrl ?? null,
+  );
+  const [saving, setSaving] = useState(false);
+
+  async function save() {
+    setSaving(true);
+    try {
+      await updateSiteSettingsFn({
+        data: {
+          homepageHeroTitle: heroTitle,
+          homepageHeroIntro: heroIntro,
+          aboutIntro: aboutIntro || null,
+          homepageHeroImageUrl: heroImageUrl,
+          homepageGatewayHomeImageUrl: gatewayHome,
+          homepageGatewayGardenImageUrl: gatewayGarden,
+          homepageGatewayConnectivityImageUrl: gatewayConnectivity,
+          homepageConnectivityFeatureImageUrl: connectivityFeature,
+        },
+      });
+      toast.success("Homepage saved.");
+    } catch {
+      toast.error("Could not save homepage content.");
+    } finally {
+      setSaving(false);
+    }
+  }
+
   return (
     <AdminLayout>
-      <AdminPageHeader title="Homepage" subtitle="Edit copy, choose images, reorder or hide sections." actions={<><AdminButton variant="outline">Preview</AdminButton><AdminButton>Publish changes</AdminButton></>} />
+      <AdminPageHeader
+        title="Homepage"
+        subtitle="Edit hero copy and the photos shown on the public homepage."
+        actions={
+          <>
+            <a
+              href="/"
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex min-h-[40px] items-center gap-2 rounded-sm border border-border bg-surface px-4 text-[0.8rem] font-medium hover:bg-surface-2"
+            >
+              Preview
+            </a>
+            <AdminButton onClick={() => void save()}>{saving ? "Saving…" : "Save changes"}</AdminButton>
+          </>
+        }
+      />
       <div className="mt-8 grid gap-6 lg:grid-cols-[1fr_1.4fr]">
         <section className="rounded-sm border border-border p-5">
           <h2 className="font-display text-lg tracking-[-0.02em]">Sections</h2>
-          <p className="mt-1 text-sm text-muted-foreground">Drag to reorder.</p>
+          <p className="mt-1 text-sm text-muted-foreground">Section order is fixed in this build.</p>
           <ul className="mt-4 space-y-2">
             {sections.map((s, i) => (
               <li key={s} className="flex min-h-[48px] items-center gap-3 rounded-sm border border-border px-3">
@@ -39,33 +106,86 @@ function HomepageEditor() {
 
         <section className="space-y-6">
           <div className="space-y-5 rounded-sm border border-border p-5">
-            <h2 className="font-display text-lg tracking-[-0.02em]">Hero</h2>
-            <Field label="Location line"><input className={inputClass} defaultValue="Aberdeen & surrounding areas" /></Field>
-            <Field label="Headline"><input className={inputClass} defaultValue="Practical solutions for a better home." /></Field>
-            <Field label="Supporting copy"><textarea rows={3} className={`${inputClass} resize-none`} defaultValue="Home repairs, improvements, painting and practical jobs — plus Wi-Fi, Ethernet and home networking across Aberdeen." /></Field>
-            <div className="grid gap-5 sm:grid-cols-2">
-              <Field label="Primary button"><input className={inputClass} defaultValue="Request a quote" /></Field>
-              <Field label="Secondary button"><input className={inputClass} defaultValue="Explore our work" /></Field>
-            </div>
+            <h2 className="font-display text-lg tracking-[-0.02em]">Hero copy</h2>
+            <Field label="Headline">
+              <input className={inputClass} value={heroTitle} onChange={(e) => setHeroTitle(e.target.value)} />
+            </Field>
+            <Field label="Supporting copy">
+              <textarea
+                rows={3}
+                className={`${inputClass} resize-none`}
+                value={heroIntro}
+                onChange={(e) => setHeroIntro(e.target.value)}
+              />
+            </Field>
+          </div>
+
+          <div className="space-y-4 rounded-sm border border-border p-5">
             <div>
-              <span className="eyebrow">Hero image</span>
-              <div className="mt-2 grid grid-cols-4 gap-2">
-                {mediaLibrary.slice(0, 4).map((m, i) => (
-                  <button key={m.name} type="button" className={`media-frame aspect-square ${i === 0 ? "ring-2 ring-primary" : ""}`}>
-                    <img src={m.src} alt="" loading="lazy" className="size-full object-cover" />
-                  </button>
-                ))}
-              </div>
+              <h2 className="font-display text-lg tracking-[-0.02em]">Homepage photos</h2>
+              <p className="mt-1 text-sm text-muted-foreground">
+                Replace any starter photo with an upload from Media. Reset restores the original default.
+              </p>
             </div>
+            <HomepageImageSlot
+              label="Hero photo"
+              hint="Large image on the right of the homepage hero."
+              value={heroImageUrl}
+              fallbackSrc={img.heroHome}
+              media={media}
+              onChange={setHeroImageUrl}
+            />
+            <HomepageImageSlot
+              label="Home gateway"
+              hint="Photo under “Home” in What can we help with?"
+              value={gatewayHome}
+              fallbackSrc={img.serviceHome}
+              media={media}
+              onChange={setGatewayHome}
+            />
+            <HomepageImageSlot
+              label="Garden gateway"
+              hint="Photo under “Garden”."
+              value={gatewayGarden}
+              fallbackSrc={img.workPergola}
+              media={media}
+              onChange={setGatewayGarden}
+            />
+            <HomepageImageSlot
+              label="Connectivity gateway"
+              hint="Photo under “Connectivity”."
+              value={gatewayConnectivity}
+              fallbackSrc={img.serviceConnectivity}
+              media={media}
+              onChange={setGatewayConnectivity}
+            />
+            <HomepageImageSlot
+              label="Connectivity feature block"
+              hint="Photo inside the dark Connectivity section."
+              value={connectivityFeature}
+              fallbackSrc={img.workWifi}
+              media={media}
+              onChange={setConnectivityFeature}
+            />
           </div>
 
           <div className="space-y-5 rounded-sm border border-border p-5">
-            <h2 className="font-display text-lg tracking-[-0.02em]">Connectivity feature</h2>
-            <Field label="Headline"><input className={inputClass} defaultValue="Your home should be connected wherever you need it." /></Field>
-            <Field label="Body"><textarea rows={3} className={`${inputClass} resize-none`} defaultValue="Weak signal? Dropped connections? The house gets assessed first, then a practical solution is recommended." /></Field>
+            <h2 className="font-display text-lg tracking-[-0.02em]">About intro</h2>
+            <p className="text-sm text-muted-foreground">Used at the top of the About page.</p>
+            <Field label="Intro paragraph">
+              <textarea
+                rows={4}
+                className={`${inputClass} resize-none`}
+                value={aboutIntro}
+                onChange={(e) => setAboutIntro(e.target.value)}
+                placeholder="Leave blank to use the default copy."
+              />
+            </Field>
           </div>
 
-          <Link to="/admin/pages" className="block text-center text-sm underline underline-offset-4">Back to pages</Link>
+          <Link to="/admin/pages" className="block text-center text-sm underline underline-offset-4">
+            Back to pages
+          </Link>
         </section>
       </div>
     </AdminLayout>

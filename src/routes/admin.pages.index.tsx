@@ -15,12 +15,12 @@ export const Route = createFileRoute("/admin/pages/")({
 });
 
 const pages = [
-  { name: "Homepage", to: "/admin/pages/homepage", updated: "Today, 08:15" },
-  { name: "About", to: "/admin/pages/homepage", updated: "12 Jul 2026" },
-  { name: "Contact", to: "/admin/pages/homepage", updated: "09 Jul 2026" },
-  { name: "FAQ", to: "/admin/pages/homepage", updated: "02 Jul 2026" },
-  { name: "Areas", to: "/admin/pages/homepage", updated: "28 Jun 2026" },
-];
+  { name: "Homepage", to: "/admin/pages/homepage", hint: "Hero, photos and about intro" },
+  { name: "About", to: "/admin/pages/about", hint: "Meet Alin copy and page headline" },
+  { name: "Contact", to: "/admin/pages/contact", hint: "Contact headline and experience copy" },
+  { name: "FAQ", to: "/admin/pages/faq", hint: "Questions and answers" },
+  { name: "Areas", to: "/admin/pages/areas", hint: "Coverage page and service areas" },
+] as const;
 
 function AdminPages() {
   return (
@@ -30,7 +30,10 @@ function AdminPages() {
         {pages.map((p) => (
           <li key={p.name}>
             <Link to={p.to} className="flex min-h-[64px] items-center justify-between gap-4 px-4 py-4 hover:bg-surface">
-              <span className="min-w-0"><span className="block font-medium">{p.name}</span><span className="block text-sm text-muted-foreground">Updated {p.updated}</span></span>
+              <span className="min-w-0">
+                <span className="block font-medium">{p.name}</span>
+                <span className="block text-sm text-muted-foreground">{p.hint}</span>
+              </span>
               <StatusPill status="Published" />
             </Link>
           </li>

@@ -1,47 +1,77 @@
-import { Link, useRouterState } from "@tanstack/react-router";
+import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
+import { useQuery } from "@tanstack/react-query";
 import { useState, type ReactNode } from "react";
 import {
   LayoutDashboard, Wrench, Images, FileText, Star, MapPin, FolderOpen, Menu as MenuIcon,
-  Inbox, Building2, Search, Settings, PanelLeftClose, PanelLeft, ExternalLink,
+  Inbox, Building2, Search, Settings, PanelLeftClose, PanelLeft, ExternalLink, LogOut, PoundSterling, ScrollText,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { authClient } from "@/lib/auth-client";
+import { fetchNewEnquiryCountFn, fetchPendingReviewCountFn } from "@/lib/content";
+const MARK_LIGHT = "/stoica-mark-white.svg";
 
 type NavItem = { to: string; label: string; icon: typeof LayoutDashboard; exact?: boolean; badge?: string };
-const groups: { label: string; items: NavItem[] }[] = [
-  {
-    label: "Overview",
-    items: [{ to: "/admin", label: "Dashboard", icon: LayoutDashboard, exact: true }],
-  },
-  {
-    label: "Website",
-    items: [
-      { to: "/admin/services", label: "Services", icon: Wrench },
-      { to: "/admin/projects", label: "Projects", icon: Images },
-      { to: "/admin/pages", label: "Pages", icon: FileText },
-      { to: "/admin/reviews", label: "Reviews", icon: Star },
-      { to: "/admin/areas", label: "Areas", icon: MapPin },
-      { to: "/admin/media", label: "Media", icon: FolderOpen },
-      { to: "/admin/navigation", label: "Navigation", icon: MenuIcon },
-    ],
-  },
-  {
-    label: "Business",
-    items: [{ to: "/admin/enquiries", label: "Enquiries", icon: Inbox, badge: "2" }],
-  },
-  {
-    label: "Settings",
-    items: [
-      { to: "/admin/settings", label: "Business details", icon: Building2 },
-      { to: "/admin/seo", label: "SEO", icon: Search },
-    ],
-  },
-];
+function useNavGroups(): { label: string; items: NavItem[] }[] {
+  const { data: newEnquiries } = useQuery({
+    queryKey: ["admin", "new-enquiry-count"],
+    queryFn: () => fetchNewEnquiryCountFn(),
+    refetchInterval: 60_000,
+  });
+  const { data: pendingReviews } = useQuery({
+    queryKey: ["admin", "pending-review-count"],
+    queryFn: () => fetchPendingReviewCountFn(),
+    refetchInterval: 60_000,
+  });
+  return [
+    {
+      label: "Overview",
+      items: [{ to: "/admin", label: "Dashboard", icon: LayoutDashboard, exact: true }],
+    },
+    {
+      label: "Website",
+      items: [
+        { to: "/admin/services", label: "Services", icon: Wrench },
+        { to: "/admin/projects", label: "Projects", icon: Images },
+        { to: "/admin/pages", label: "Pages", icon: FileText },
+        {
+          to: "/admin/reviews",
+          label: "Reviews",
+          icon: Star,
+          ...(pendingReviews ? { badge: String(pendingReviews) } : {}),
+        },
+        { to: "/admin/areas", label: "Areas", icon: MapPin },
+        { to: "/admin/media", label: "Media", icon: FolderOpen },
+        { to: "/admin/navigation", label: "Navigation", icon: MenuIcon },
+      ],
+    },
+    {
+      label: "Business",
+      items: [
+        {
+          to: "/admin/enquiries",
+          label: "Enquiries",
+          icon: Inbox,
+          ...(newEnquiries ? { badge: String(newEnquiries) } : {}),
+        },
+        { to: "/admin/prices", label: "Prices", icon: PoundSterling },
+        { to: "/admin/quotes", label: "Quotes", icon: ScrollText },
+      ],
+    },
+    {
+      label: "Settings",
+      items: [
+        { to: "/admin/settings", label: "Business details", icon: Building2 },
+        { to: "/admin/seo", label: "SEO", icon: Search },
+      ],
+    },
+  ];
+}
 
 export function StatusPill({ status }: { status: string }) {
   const tone =
     status === "Published" || status === "Completed" || status === "Booked"
       ? "bg-primary/10 text-primary"
-      : status === "Draft" || status === "Quote needed"
+      : status === "Draft" || status === "Pending" || status === "Quote needed"
         ? "bg-copper-soft text-foreground"
         : status === "New"
           ? "bg-slate-mineral/15 text-slate-mineral"
@@ -83,20 +113,24 @@ export function AdminButton({
   children,
   variant = "primary",
   onClick,
+  disabled,
 }: {
   children: ReactNode;
   variant?: "primary" | "outline";
   onClick?: () => void;
+  disabled?: boolean;
 }) {
   return (
     <button
       type="button"
       onClick={onClick}
+      disabled={disabled}
       className={cn(
         "inline-flex min-h-[40px] items-center gap-2 rounded-sm px-4 text-[0.8rem] font-medium transition-colors",
         variant === "primary"
           ? "bg-primary text-primary-foreground hover:bg-stone-deep"
           : "border border-border bg-surface hover:bg-surface-2",
+        disabled && "pointer-events-none opacity-50",
       )}
     >
       {children}
@@ -117,14 +151,30 @@ export function Field({ label, children, hint }: { label: string; children: Reac
 export const inputClass =
   "min-h-[44px] w-full rounded-sm border border-border bg-background px-3 py-2 text-[0.95rem] outline-none transition-colors focus:border-primary";
 
-export function Toggle({ label, defaultOn }: { label: string; defaultOn?: boolean }) {
-  const [on, setOn] = useState(Boolean(defaultOn));
+export function Toggle({
+  label,
+  defaultOn,
+  onChange,
+}: {
+  label: string;
+  defaultOn?: boolean;
+  onChange?: (next: boolean) => void;
+}) {
+  const controlled = onChange !== undefined;
+  const [internalOn, setInternalOn] = useState(Boolean(defaultOn));
+  const on = controlled ? Boolean(defaultOn) : internalOn;
   return (
     <button
       type="button"
       role="switch"
       aria-checked={on}
-      onClick={() => setOn((v) => !v)}
+      onClick={() => {
+        if (controlled) {
+          onChange?.(!on);
+        } else {
+          setInternalOn((v) => !v);
+        }
+      }}
       className="flex min-h-[44px] w-full items-center justify-between gap-4 border-b border-border text-left text-[0.95rem] last:border-b-0"
     >
       {label}
@@ -138,6 +188,15 @@ export function Toggle({ label, defaultOn }: { label: string; defaultOn?: boolea
 export function AdminLayout({ children }: { children: ReactNode }) {
   const [collapsed, setCollapsed] = useState(false);
   const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const navigate = useNavigate();
+  const groups = useNavGroups();
+  const { data: session } = authClient.useSession();
+  const accountName = session?.user?.name?.trim() || "Account";
+
+  async function signOut() {
+    await authClient.signOut();
+    await navigate({ to: "/admin/login" });
+  }
 
   return (
     <div className="flex min-h-screen bg-background">
@@ -150,7 +209,13 @@ export function AdminLayout({ children }: { children: ReactNode }) {
         <div>
           <div className="flex h-[68px] items-center justify-between px-4">
             {!collapsed && (
-              <span className="font-display text-[0.95rem] tracking-[-0.02em] uppercase">Stoica</span>
+              <Link to="/" className="inline-flex items-center gap-2.5 px-1">
+                <img src={MARK_LIGHT} alt="" className="h-7 w-auto object-contain" aria-hidden />
+                <span className="font-display text-[0.95rem] tracking-[-0.02em] uppercase">Stoica</span>
+              </Link>
+            )}
+            {collapsed && (
+              <img src={MARK_LIGHT} alt="" className="mx-auto h-7 w-auto object-contain" aria-hidden />
             )}
             <button
               type="button"
@@ -206,15 +271,30 @@ export function AdminLayout({ children }: { children: ReactNode }) {
             <ExternalLink className="size-4 shrink-0" />
             {!collapsed && "View website"}
           </Link>
-          <div className="mt-2 flex items-center gap-3 rounded-sm px-3 py-2">
-            <span className="grid size-8 shrink-0 place-items-center rounded-full bg-sidebar-accent text-xs">AS</span>
+          <Link
+            to="/admin/account"
+            title="Account settings"
+            className={cn(
+              "mt-2 flex min-h-[40px] items-center gap-3 rounded-sm px-3 py-2 text-sidebar-foreground/90 hover:bg-sidebar-accent",
+              pathname.startsWith("/admin/account") && "bg-sidebar-accent text-sidebar-accent-foreground",
+            )}
+          >
+            <img src={MARK_LIGHT} alt="" className="size-8 shrink-0 object-contain" aria-hidden />
             {!collapsed && (
-              <span className="min-w-0">
-                <span className="block truncate text-[0.85rem]">Alin Stoica</span>
-                <span className="block truncate text-[0.7rem] text-sidebar-foreground/50">Owner</span>
+              <span className="min-w-0 text-left">
+                <span className="block truncate text-[0.85rem]">{accountName}</span>
+                <span className="block truncate text-[0.7rem] text-sidebar-foreground/50">Change password</span>
               </span>
             )}
-          </div>
+          </Link>
+          <button
+            type="button"
+            onClick={signOut}
+            className="mt-1 flex min-h-[40px] w-full items-center gap-3 rounded-sm px-3 text-[0.85rem] text-sidebar-foreground/70 hover:bg-sidebar-accent"
+          >
+            <LogOut className="size-4 shrink-0" />
+            {!collapsed && "Sign out"}
+          </button>
         </div>
       </aside>
 

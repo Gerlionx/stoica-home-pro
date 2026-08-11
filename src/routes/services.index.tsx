@@ -3,9 +3,17 @@ import { useState } from "react";
 import { ArrowRight } from "lucide-react";
 import { SiteLayout } from "@/components/site/SiteLayout";
 import { ButtonLink, Faq, FinalCta, PageHero, ProjectCard, Section, SectionHead } from "@/components/site/blocks";
-import { faqs, problems, projects, services, type Family } from "@/data/mock";
+import { faqs, problems, type Family } from "@/data/mock";
+import { fetchPublishedProjectsFn, fetchPublishedServicesFn } from "@/lib/content";
 
 export const Route = createFileRoute("/services/")({
+  loader: async () => {
+    const [services, projects] = await Promise.all([
+      fetchPublishedServicesFn(),
+      fetchPublishedProjectsFn(),
+    ]);
+    return { services, projects };
+  },
   head: () => ({
     meta: [
       { title: "Services — Home, Garden & Connectivity | Stoica Home Services" },
@@ -33,6 +41,7 @@ const familyIntros: { name: Family; title: string; copy: string }[] = [
 ];
 
 function ServicesPage() {
+  const { services, projects } = Route.useLoaderData();
   const [filter, setFilter] = useState<(typeof filters)[number]>("All");
   const shown = services.filter((s) => filter === "All" || s.family === filter);
 

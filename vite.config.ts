@@ -12,4 +12,8 @@ export default defineConfig({
     // nitro/vite builds from this
     server: { entry: "server" },
   },
+  // Docker / Node runtime (default Lovable target is Cloudflare Workers).
+  nitro: {
+    preset: "node-server",
+  },
 });

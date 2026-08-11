@@ -1,6 +1,7 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { ArrowRight } from "lucide-react";
 import { SiteLayout } from "@/components/site/SiteLayout";
+import { PhotoCover, PhotoLightboxProvider, PhotoMasonry } from "@/components/site/ImageLightbox";
 import {
   ButtonLink,
   Faq,
@@ -11,16 +12,26 @@ import {
   SectionHead,
   TrustBlock,
 } from "@/components/site/blocks";
-import { business, projects, services } from "@/data/mock";
-import { serviceContent } from "@/data/serviceContent";
+import { business } from "@/data/mock";
+import {
+  fetchPublishedProjectsFn,
+  fetchPublishedServicesFn,
+  fetchServiceContentFn,
+} from "@/lib/content";
 
 export const Route = createFileRoute("/services/$slug")({
-  loader: ({ params }) => {
-    if (!serviceContent[params.slug]) throw notFound();
-    return null;
+  loader: async ({ params }) => {
+    const content = await fetchServiceContentFn({ data: params.slug });
+    if (!content) throw notFound();
+    const [services, projects] = await Promise.all([
+      fetchPublishedServicesFn(),
+      fetchPublishedProjectsFn(),
+    ]);
+    const service = services.find((s) => s.slug === content.slug) ?? null;
+    return { content, service, services, projects };
   },
-  head: ({ params }) => {
-    const meta = serviceContent[params.slug]?.meta;
+  head: ({ loaderData }) => {
+    const meta = loaderData?.content?.meta;
     if (!meta) {
       return { meta: [{ title: "Service not found | Stoica Home Services" }, { name: "robots", content: "noindex" }] };
     }
@@ -54,9 +65,7 @@ function ServiceNotFound() {
 }
 
 function ServiceDetail() {
-  const { slug } = Route.useParams();
-  const content = serviceContent[slug]!;
-  const service = services.find((s) => s.slug === content.slug);
+  const { content, service, services, projects } = Route.useLoaderData();
   const related = content.related
     .map((r) => services.find((s) => s.slug === r))
     .filter((s): s is NonNullable<typeof s> => Boolean(s));
@@ -66,9 +75,12 @@ function ServiceDetail() {
     .slice(0, 3);
   const fallbackProjects = projects.filter((p) => p.status === "Published").slice(0, 3);
   const projectList = relatedProjects.length ? relatedProjects : fallbackProjects;
+  const gallery = content.gallery.length ? content.gallery : [content.hero.image];
+  const photoCaption = service?.title ?? content.hero.title;
 
   return (
     <SiteLayout>
+      <PhotoLightboxProvider cover={content.hero.image} gallery={gallery} caption={photoCaption}>
       {/* Hero */}
       <section className="border-b border-border">
         <div className="shell pt-10 pb-14 md:pt-14 md:pb-20">
@@ -99,8 +111,8 @@ function ServiceDetail() {
             </div>
           </div>
 
-          <div className="media-frame mt-12 aspect-[16/9] md:aspect-[16/7]">
-            <img src={content.hero.image} alt={service?.title ?? ""} className="size-full object-cover" />
+          <div className="media-frame-fit mt-12 max-w-3xl">
+            <PhotoCover src={content.hero.image} alt={photoCaption} />
           </div>
         </div>
       </section>
@@ -160,14 +172,11 @@ function ServiceDetail() {
       {/* Gallery */}
       <Section tone="surface">
         <SectionHead eyebrow="Real work" title="Photographed on completion." />
-        <div className="mt-12 grid gap-6 md:grid-cols-3">
-          {content.gallery.map((g, i) => (
-            <div key={i} className={`media-frame ${i === 0 ? "md:col-span-2 aspect-[16/10]" : "aspect-[4/3]"}`}>
-              <img src={g} alt="" loading="lazy" className="reveal-img size-full object-cover" />
-            </div>
-          ))}
+        <div className="mt-12">
+          <PhotoMasonry sources={gallery} />
         </div>
       </Section>
+      </PhotoLightboxProvider>
 
       {/* Process */}
       <Section>
