@@ -20,13 +20,20 @@ ENV NITRO_PORT=3000
 
 RUN addgroup -S stoica && adduser -S stoica -G stoica
 COPY --from=builder --chown=stoica:stoica /app/.output ./.output
-# Sharp native bindings for EXIF-safe image uploads (media.server.ts)
-COPY --from=builder --chown=stoica:stoica /app/node_modules/sharp ./node_modules/sharp
-COPY --from=builder --chown=stoica:stoica /app/node_modules/@img ./node_modules/@img
+# Full node_modules so entrypoint can run drizzle-kit push (Epic-style migrate-on-start)
+COPY --from=builder --chown=stoica:stoica /app/node_modules ./node_modules
+COPY --from=builder --chown=stoica:stoica /app/drizzle.config.ts ./drizzle.config.ts
+COPY --from=builder --chown=stoica:stoica /app/src/db ./src/db
+COPY --from=builder --chown=stoica:stoica /app/package.json ./package.json
+COPY scripts/db-migrate.mjs /app/scripts/db-migrate.mjs
+COPY deploy/docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh
 # Created (and chowned) here so a mounted volume at this path inherits the
 # right ownership on first use — see src/lib/media.server.ts + docker-compose.yml
-RUN mkdir -p /app/uploads && chown stoica:stoica /app/uploads
+RUN mkdir -p /app/uploads /app/scripts \
+  && chmod +x /usr/local/bin/docker-entrypoint.sh \
+  && chown -R stoica:stoica /app/uploads /app/scripts
 
 USER stoica
 EXPOSE 3000
+ENTRYPOINT ["/usr/local/bin/docker-entrypoint.sh"]
 CMD ["node", ".output/server/index.mjs"]

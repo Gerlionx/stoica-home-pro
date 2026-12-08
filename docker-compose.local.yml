@@ -1,0 +1,50 @@
+# Workstation sidecars for Stoica. Not production.
+#   docker compose -f docker-compose.local.yml up -d
+# Then: cp .env.local.example .env.local && bun run db:push && bun run dev
+# Optional full image: docker compose -f docker-compose.local.yml --profile full up --build
+name: stoica-local
+
+services:
+  db:
+    image: postgres:17
+    container_name: stoica-postgres-dev
+    restart: "no"
+    environment:
+      POSTGRES_USER: stoica
+      POSTGRES_PASSWORD: stoica_dev_change_me
+      POSTGRES_DB: stoica
+    ports:
+      - "127.0.0.1:15436:5432"
+    volumes:
+      - stoica_pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U stoica -d stoica"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  web:
+    profiles: ["full"]
+    build: .
+    image: stoica-home-pro:local
+    container_name: stoica-local
+    depends_on:
+      db:
+        condition: service_healthy
+    env_file:
+      - .env.local
+    environment:
+      NODE_ENV: production
+      HOST: 0.0.0.0
+      PORT: "3000"
+      DATABASE_URL: postgresql://stoica:stoica_dev_change_me@db:5432/stoica
+      BETTER_AUTH_URL: http://127.0.0.1:8095
+      APP_URL: http://127.0.0.1:8095
+    ports:
+      - "127.0.0.1:8095:3000"
+    volumes:
+      - stoica_uploads:/app/uploads
+
+volumes:
+  stoica_pg_data:
+  stoica_uploads:

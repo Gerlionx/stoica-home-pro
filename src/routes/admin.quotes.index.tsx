@@ -3,7 +3,7 @@ import { AdminLayout, AdminPageHeader, StatusPill } from "@/components/admin/Adm
 import { fetchAllQuotesFn } from "@/lib/content";
 import { formatGbp } from "@/lib/money";
 
-export const Route = createFileRoute("/admin/quotes")({
+export const Route = createFileRoute("/admin/quotes/")({
   loader: async () => {
     const quotes = await fetchAllQuotesFn();
     return { quotes };
